@@ -3,38 +3,20 @@
     {
       "titlu": "Shaorma WOW",
       "eticheta": "fel-principal",
-      "inPreparare": true,
+      "inPreparare": false,
       "id": 5
     },
     {
-      "titlu": "pasteee",
+      "titlu": "sarmale",
       "eticheta": "fel-principal",
       "inPreparare": true,
       "id": 6
     },
     {
-      "titlu": "baba",
-      "eticheta": "fel-principal",
+      "titlu": "cuba libre",
+      "eticheta": "bautura",
       "inPreparare": true,
       "id": 7
-    },
-    {
-      "titlu": "adsada",
-      "eticheta": "fel-principal",
-      "inPreparare": true,
-      "id": 8
-    },
-    {
-      "titlu": "asdasda",
-      "eticheta": "fel-principal",
-      "inPreparare": true,
-      "id": 9
-    },
-    {
-      "titlu": "asdasd",
-      "eticheta": "fel-principal",
-      "inPreparare": true,
-      "id": 10
     }
   ]
 }
