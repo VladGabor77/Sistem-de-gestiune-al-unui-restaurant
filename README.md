@@ -267,3 +267,32 @@ Status
 | S10-R7 | compose up starts the DB, down -v resets it | [docker-compose.yml](https://github.com/VladGabor77/Sistem-de-gestiune-al-unui-restaurant/blob/15b591ad0a7db8387285339c808856a1dd8faff6/docker-compose.yml#L1-L24) | run both |
 | S10-R8 | README Stage 10 section + AI log | [README.md](https://github.com/VladGabor77/Sistem-de-gestiune-al-unui-restaurant/blob/main/README.md), [ai-log/etapa-10.md](https://github.com/VladGabor77/Sistem-de-gestiune-al-unui-restaurant/blob/main/ai-log/etapa-10.md) | read |
 | S10-R9 | commit "Stage 10" pushed | [15b591a](https://github.com/VladGabor77/Sistem-de-gestiune-al-unui-restaurant/commit/15b591ad0a7db8387285339c808856a1dd8faff6) | commit history |
+
+## Stage 11: authentication
+Register and login with hashed passwords and JWT. Every order belongs to a user, and the user id always comes from the token, never from the request body. Demo accounts: ana@byteandbite.local and bogdan@byteandbite.local, password parola123.
+
+## How to run
+```bash
+cp .env.example .env
+cp backend/.env.example backend/.env
+docker compose up -d                        # pornește baza MariaDB
+cd backend && npm install && npm run dev    # terminal 1, port 3001
+cd frontend && npm install && npm run dev   # terminal 2, port 5173
+Status
+[x] Stage 10: MariaDB and full CRUD
+[x] Stage 11: authentication with JWT
+[ ] Stage 12: Docker Compose
+
+## Checklist Etapa 11
+
+| ID | Requirement | Where (permalink) | How to check |
+|---|---|---|---|
+| S11-R1 | register creates an account; password stored only as a bcrypt hash | [routes/auth.js](https://github.com/VladGabor77/Sistem-de-gestiune-al-unui-restaurant/blob/98dc9f468685f341dddab94cdd421c765016b496/backend/src/routes/auth.js#L26-L51) | SELECT parola_hash FROM users |
+| S11-R2 | wrong login returns 401 with a message that does not say what was wrong | [routes/auth.js](https://github.com/VladGabor77/Sistem-de-gestiune-al-unui-restaurant/blob/98dc9f468685f341dddab94cdd421c765016b496/backend/src/routes/auth.js#L54-L71) | wrong password, unknown email |
+| S11-R3 | protected route returns 401 without token | [app.js](https://github.com/VladGabor77/Sistem-de-gestiune-al-unui-restaurant/blob/98dc9f468685f341dddab94cdd421c765016b496/backend/src/app.js#L18), [middleware/auth.js](https://github.com/VladGabor77/Sistem-de-gestiune-al-unui-restaurant/blob/98dc9f468685f341dddab94cdd421c765016b496/backend/src/middleware/auth.js#L3-L19) | curl without header |
+| S11-R4 | two users see different lists | [routes/comenzi.js](https://github.com/VladGabor77/Sistem-de-gestiune-al-unui-restaurant/blob/98dc9f468685f341dddab94cdd421c765016b496/backend/src/routes/comenzi.js#L42-L48) | log in as Ana, then Bogdan |
+| S11-R5 | another user's item gives 404 on read, update and delete | [routes/comenzi.js](https://github.com/VladGabor77/Sistem-de-gestiune-al-unui-restaurant/blob/98dc9f468685f341dddab94cdd421c765016b496/backend/src/routes/comenzi.js#L29-L38) | curl with Ana's token on Bogdan's id |
+| S11-R6 | user_id comes only from req.user.id | [routes/comenzi.js](https://github.com/VladGabor77/Sistem-de-gestiune-al-unui-restaurant/blob/98dc9f468685f341dddab94cdd421c765016b496/backend/src/routes/comenzi.js) | search for DEMO_USER_ID, req.body.user_id |
+| S11-R7 | refresh keeps the session, logout closes it | [LoginPage.jsx](https://github.com/VladGabor77/Sistem-de-gestiune-al-unui-restaurant/blob/98dc9f468685f341dddab94cdd421c765016b496/frontend/src/pages/LoginPage.jsx#L1-L70), [AuthContext.jsx](https://github.com/VladGabor77/Sistem-de-gestiune-al-unui-restaurant/blob/98dc9f468685f341dddab94cdd421c765016b496/frontend/src/auth/AuthContext.jsx#L16-L24) | refresh, then Ieșire |
+| S11-R8 | README Stage 11 section + AI log | [README.md](https://github.com/VladGabor77/Sistem-de-gestiune-al-unui-restaurant/blob/main/README.md), [ai-log/etapa-11.md](https://github.com/VladGabor77/Sistem-de-gestiune-al-unui-restaurant/blob/main/ai-log/etapa-11.md) | read |
+| S11-R9 | commit "Stage 11" pushed | [98dc9f4](https://github.com/VladGabor77/Sistem-de-gestiune-al-unui-restaurant/commit/98dc9f468685f341dddab94cdd421c765016b496) | commit history |
