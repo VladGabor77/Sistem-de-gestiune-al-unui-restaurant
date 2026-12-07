@@ -1,4 +1,5 @@
-import { NavLink, Link, Outlet } from "react-router-dom"; // Am adăugat Link aici
+import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { useAuth } from "../auth/AuthContext.jsx";
 import styles from "./Layout.module.css";
 
 function navClass({ isActive }) {
@@ -6,31 +7,44 @@ function navClass({ isActive }) {
 }
 
 export default function Layout() {
+    const { user, logout } = useAuth();
+    const navigate = useNavigate();
+
+    function handleLogout() {
+        logout();
+        navigate("/login");
+    }
+
     return (
         <>
             <header className={styles.header}>
                 <div className={styles.inner}>
-                    {/* Am transformat span-ul într-un Link către "/" */}
-                    <Link to="/" className={styles.logo}>
-                        🍔 Byte &amp; Bite
-                    </Link>
-
+                    <span className={styles.logo}>Byte & Bite</span>
                     <nav className={styles.nav} data-testid="nav">
-                        <NavLink to="/" end className={navClass}>
-                            Comenzi
-                        </NavLink>
-                        <NavLink to="/despre" className={navClass}>
-                            Despre
-                        </NavLink>
+                        {user && (
+                            <NavLink to="/" end className={navClass}>Comenzi</NavLink>
+                        )}
+                        <NavLink to="/despre" className={navClass}>Despre</NavLink>
+                        {user ? (
+                            <>
+                                <span className={styles.user}>{user.nume}</span>
+                                <button className={styles.logout} onClick={handleLogout} data-testid="logout">
+                                    Ieșire
+                                </button>
+                            </>
+                        ) : (
+                            <>
+                                <NavLink to="/login" className={navClass}>Autentificare</NavLink>
+                                <NavLink to="/register" className={navClass}>Cont nou</NavLink>
+                            </>
+                        )}
                     </nav>
                 </div>
             </header>
-
             <main className={styles.main}>
                 <Outlet />
             </main>
-
-            <footer className={styles.footer}>Proiect Tehnologii Web - Byte & Bite</footer>
+            <footer className={styles.footer}>Proiect Tehnologii Web</footer>
         </>
     );
 }

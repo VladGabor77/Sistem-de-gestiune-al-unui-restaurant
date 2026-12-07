@@ -44,11 +44,15 @@ INSERT INTO categorii (id, nume) VALUES
 (2, 'Dulciuri'), 
 (3, 'Răcoritoare');
 
-INSERT INTO users (id, nume, email, parola_hash)
-VALUES (1, 'Utilizator Demo', 'demo@byteandbite.local', 'not-set-until-s11');
+-- Utilizatori demo, parola pentru amândoi: parola123 (hash bcrypt)
+INSERT INTO users (id, nume, email, parola_hash) VALUES
+(1, 'Ana Demo', 'ana@byteandbite.local', '$2b$10$HFA5AEE1YiIQ3gqqta6b9.yxY9arLAxWj9EVfMuje3PeDMuipcoEC'),
+(2, 'Bogdan Demo', 'bogdan@byteandbite.local', '$2b$10$HFA5AEE1YiIQ3gqqta6b9.yxY9arLAxWj9EVfMuje3PeDMuipcoEC');
 
+-- Elemente diferite pentru fiecare utilizator
 INSERT INTO comenzi (user_id, categorie_id, titlu, inPreparare, eticheta) VALUES
 (1, 1, 'Pizza Margherita', TRUE, 'fel-principal'),
 (1, 2, 'Tiramisu', FALSE, 'desert'),
 (1, 3, 'Limonadă cu mentă', TRUE, 'bautura'),
-(1, NULL, 'Comandă fără categorie', TRUE, 'fel-principal');
+(2, 1, 'Burger Gourmet', TRUE, 'fel-principal'),
+(2, NULL, 'Espresso Dublu', FALSE, 'bautura');al');
