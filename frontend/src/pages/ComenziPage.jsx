@@ -1,22 +1,33 @@
-// frontend/src/pages/ComenziPage.jsx
 import { useEffect, useState } from "react";
 import ComandaList from "../components/ComandaList.jsx";
 import ComandaForm from "../components/ComandaForm.jsx";
-import { createComanda, deleteComanda, fetchComenzi, updateComanda } from "../api.js";
-import styles from "./ComenziPage.module.css"; // Importăm noul modul CSS
+import {
+    createComanda,
+    deleteComanda,
+    fetchCategorii,
+    fetchComenzi,
+    updateComanda,
+} from "../api.js";
+import styles from "./ComenziPage.module.css";
 
 export default function ComenziPage() {
     const [comenzi, setComenzi] = useState([]);
+    const [categorii, setCategorii] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
-    const [searchTerm, setSearchTerm] = useState("");
 
     useEffect(() => {
         let ignore = false;
         async function load() {
             try {
-                const data = await fetchComenzi();
-                if (!ignore) setComenzi(data);
+                const [dateComenzi, dateCategorii] = await Promise.all([
+                    fetchComenzi(),
+                    fetchCategorii(),
+                ]);
+                if (!ignore) {
+                    setComenzi(dateComenzi);
+                    setCategorii(dateCategorii);
+                }
             } catch (err) {
                 if (!ignore) setError(err.message);
             } finally {
@@ -24,12 +35,14 @@ export default function ComenziPage() {
             }
         }
         load();
-        return () => { ignore = true; };
+        return () => {
+            ignore = true;
+        };
     }, []);
 
     async function handleAdd(comanda) {
         const creat = await createComanda(comanda);
-        setComenzi((prev) => [...prev, creat]);
+        setComenzi((prev) => [creat, ...prev]);
     }
 
     async function handleToggle(id) {
@@ -51,46 +64,31 @@ export default function ComenziPage() {
         }
     }
 
-    const inPreparare = comenzi.filter((c) => c.inPreparare).length;
-    const total = comenzi.length;
-    const gata = total - inPreparare;
-    const procentaj = total === 0 ? 0 : Math.round((gata / total) * 100);
-    // Filtrăm lista pe baza textului introdus (ignorând majusculele)
-    const comenziFiltrate = comenzi.filter((c) =>
-        c.titlu.toLowerCase().includes(searchTerm.toLowerCase())
-    );
+    const active = comenzi.filter((c) => c.inPreparare).length;
+
     return (
         <div className={styles.grid}>
             <section className="panel">
                 <h2>Adaugă comandă</h2>
-                <ComandaForm onAdd={handleAdd} />
+                <ComandaForm categorii={categorii} onSubmit={handleAdd} />
             </section>
-
             <section className="panel">
-                <h2>Panou bucătărie</h2>
-                <div className={styles.progressContainer}>
-                    <div className={styles.progressBar} style={{ width: `${procentaj}%` }}></div>
-                </div>
+                <h2>Comenzile mele</h2>
                 <p className={styles.summary}>
-                    {procentaj}% comenzi finalizate ({gata} din {total})
+                    {comenzi.length} comenzi, dintre care {active} în preparare
                 </p>
-
-                {/* Bara de căutare nouă */}
-                <div className={styles.searchContainer}>
-                    <input
-                        type="text"
-                        placeholder="🔍 Caută o comandă (ex: Pizza)..."
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                        className={styles.searchInput}
-                    />
-                </div>
-
-                {loading && <p className="info" data-testid="loading">Se încarcă lista de comenzi...</p>}
-                {error && <p className="error" data-testid="error">{error}</p>}
-
+                {loading && (
+                    <p className="info" data-testid="loading">
+                        Se încarcă...
+                    </p>
+                )}
+                {error && (
+                    <p className="error" data-testid="error">
+                        {error}
+                    </p>
+                )}
                 {!loading && (
-                    <ComandaList comenzi={comenziFiltrate} onToggle={handleToggle} onDelete={handleDelete} />
+                    <ComandaList comenzi={comenzi} onToggle={handleToggle} onDelete={handleDelete} />
                 )}
             </section>
         </div>

@@ -31,6 +31,9 @@ export default function ComandaCard({ comanda, onToggle, onDelete }) {
                     <span className={`badge badge-${comanda.eticheta}`}>
                         {ETICHETE_CATEGORIE[comanda.eticheta]}
                     </span>
+                    {comanda.categorie_nume && (
+                        <span className={styles.categorie}>{comanda.categorie_nume}</span>
+                    )}
                 </div>
             </div>
 

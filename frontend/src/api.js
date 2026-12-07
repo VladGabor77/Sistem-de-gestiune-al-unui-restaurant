@@ -38,3 +38,7 @@ export function deleteComanda(id) {
 export function fetchComanda(id) {
     return request(`/comenzi/${id}`);
 }
+
+export function fetchCategorii() {
+    return request("/categorii");
+}

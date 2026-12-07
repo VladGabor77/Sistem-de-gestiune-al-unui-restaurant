@@ -238,3 +238,17 @@ cd frontend && npm install && npm run dev   # terminal 2, port 5173
 | S9-R6 | README Stage 9 section + AI log | [README.md](https://github.com/VladGabor77/Sistem-de-gestiune-al-unui-restaurant/blob/main/README.md), [ai-log/etapa-09.md](https://github.com/VladGabor77/Sistem-de-gestiune-al-unui-restaurant/blob/main/ai-log/etapa-09.md) | read |
 | S9-R7 | commit "Stage 9" pushed | [6bee433](https://github.com/VladGabor77/Sistem-de-gestiune-al-unui-restaurant/commit/6bee433a03961c942f7fcb0000266f7b632cad7b) | commit history |
 
+## Stage 10: MariaDB and full CRUD
+MariaDB runs in Docker. Data lives in three tables, with foreign keys, parameterized queries and a JOIN that brings the category name with every order. Editing is done on the detail page.
+
+## How to run
+```bash
+cp .env.example .env
+cp backend/.env.example backend/.env
+docker compose up -d                        # pornește baza MariaDB
+cd backend && npm install && npm run dev    # terminal 1, port 3001
+cd frontend && npm install && npm run dev   # terminal 2, port 5173
+Status
+[x] Stage 9: own backend with Express
+[x] Stage 10: MariaDB and full CRUD
+[ ] Stage 11: authentication with JWT
