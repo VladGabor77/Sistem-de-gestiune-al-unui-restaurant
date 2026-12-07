@@ -252,3 +252,18 @@ Status
 [x] Stage 9: own backend with Express
 [x] Stage 10: MariaDB and full CRUD
 [ ] Stage 11: authentication with JWT
+
+
+## Checklist Etapa 10
+
+| ID | Requirement | Where (permalink) | How to check |
+|---|---|---|---|
+| S10-R1 | three tables with primary and foreign keys | [database/schema.sql](https://github.com/VladGabor77/Sistem-de-gestiune-al-unui-restaurant/blob/15b591ad0a7db8387285339c808856a1dd8faff6/database/schema.sql#L13-L41) | read |
+| S10-R2 | data survives server and container restart | [docker-compose.yml](https://github.com/VladGabor77/Sistem-de-gestiune-al-unui-restaurant/blob/15b591ad0a7db8387285339c808856a1dd8faff6/docker-compose.yml#L14) | restart, refresh |
+| S10-R3 | list shows the category name via JOIN | [routes/comenzi.js](https://github.com/VladGabor77/Sistem-de-gestiune-al-unui-restaurant/blob/15b591ad0a7db8387285339c808856a1dd8faff6/backend/src/routes/comenzi.js#L9-L14) | open the list |
+| S10-R4 | add, edit, toggle, delete from the UI | [ComandaDetaliuPage.jsx](https://github.com/VladGabor77/Sistem-de-gestiune-al-unui-restaurant/blob/15b591ad0a7db8387285339c808856a1dd8faff6/frontend/src/pages/ComandaDetaliuPage.jsx#L112-L119) | try each |
+| S10-R5 | no SQL built from client values | [routes/comenzi.js](https://github.com/VladGabor77/Sistem-de-gestiune-al-unui-restaurant/blob/15b591ad0a7db8387285339c808856a1dd8faff6/backend/src/routes/comenzi.js#L72-L75) | search for ${ in queries |
+| S10-R6 | .env not on GitHub, app user is not root | [.gitignore](https://github.com/VladGabor77/Sistem-de-gestiune-al-unui-restaurant/blob/15b591ad0a7db8387285339c808856a1dd8faff6/.gitignore#L2), [backend/.env.example](https://github.com/VladGabor77/Sistem-de-gestiune-al-unui-restaurant/blob/15b591ad0a7db8387285339c808856a1dd8faff6/backend/.env.example#L5) | repo file list |
+| S10-R7 | compose up starts the DB, down -v resets it | [docker-compose.yml](https://github.com/VladGabor77/Sistem-de-gestiune-al-unui-restaurant/blob/15b591ad0a7db8387285339c808856a1dd8faff6/docker-compose.yml#L1-L24) | run both |
+| S10-R8 | README Stage 10 section + AI log | [README.md](https://github.com/VladGabor77/Sistem-de-gestiune-al-unui-restaurant/blob/main/README.md), [ai-log/etapa-10.md](https://github.com/VladGabor77/Sistem-de-gestiune-al-unui-restaurant/blob/main/ai-log/etapa-10.md) | read |
+| S10-R9 | commit "Stage 10" pushed | [15b591a](https://github.com/VladGabor77/Sistem-de-gestiune-al-unui-restaurant/commit/15b591ad0a7db8387285339c808856a1dd8faff6) | commit history |
