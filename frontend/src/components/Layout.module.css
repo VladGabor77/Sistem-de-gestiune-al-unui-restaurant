@@ -1,101 +1,71 @@
 .header {
-    background: var(--card);
-    border-bottom: 2px solid var(--accent);
-    box-shadow: 0 4px 20px rgba(0, 255, 65, 0.05);
+    background: rgba(17, 24, 39, 0.85);
+    border-bottom: 1px solid var(--border-editor, #1f293d);
+    backdrop-filter: blur(8px);
+    position: sticky;
+    top: 0;
+    z-index: 100;
 }
 
 .inner {
-    max-width: 1000px;
+    max-width: 1200px;
     margin: 0 auto;
-    padding: 14px 16px;
+    padding: 16px 24px;
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    gap: 16px;
-    flex-wrap: wrap;
+    justify-content: space-between;
 }
-
-.logo {
-    font-size: 1.4rem;
-    font-weight: 700;
-    color: var(--text);
-    text-shadow: 0 0 12px rgba(0, 255, 65, 0.3);
-    text-decoration: none; /* Scoate linia normală */
-}
-
-    .logo:hover {
-        text-decoration: none; /* Se asigură că linia nu apare nici la hover */
-        color: var(--accent); /* Opțional: îl face verde neon când pui mouse-ul */
-    }
 
 .nav {
     display: flex;
-    gap: 8px;
     align-items: center;
-    flex-wrap: wrap;
+    gap: 20px;
 }
 
 .link {
-    color: var(--text);
+    color: var(--code-cyan, #38bdf8);
     text-decoration: none;
-    padding: 6px 12px;
-    border-radius: 8px;
-    font-weight: bold;
-    opacity: 0.85;
-    transition: all 0.2s;
+    font-family: 'Fira Code', 'Consolas', monospace;
+    font-weight: 500;
+    font-size: 0.95rem;
+    padding: 6px 10px;
+    border-radius: 6px;
+    background: transparent !important;
+    transition: color 0.2s ease, text-shadow 0.2s ease;
 }
 
     .link:hover {
-        opacity: 1;
-        background: rgba(0, 255, 65, 0.15);
-        color: var(--accent);
+        color: #ff2a5f !important;
+        background: transparent !important;
+        text-shadow: 0 0 10px rgba(255, 42, 95, 0.6);
     }
 
 .active {
-    opacity: 1;
-    background: rgba(0, 255, 65, 0.2);
-    color: var(--accent);
-    border: 1px solid var(--accent);
+    color: #ff2a5f !important;
+    font-weight: 700;
+    text-shadow: 0 0 8px rgba(255, 42, 95, 0.4);
+}
+
+.user {
+    color: var(--text-main, #e2e8f0);
+    font-family: 'Fira Code', 'Consolas', monospace;
+    font-size: 0.9rem;
+    padding: 4px 8px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 6px;
+    border: 1px solid var(--border-editor, #1f293d);
 }
 
 .main {
-    max-width: 1000px;
-    margin: 24px auto;
-    padding: 0 16px;
+    min-height: calc(100vh - 120px);
 }
 
 .footer {
     text-align: center;
-    color: var(--muted);
-    padding: 24px 16px;
-    font-weight: bold;
+    padding: 20px;
+    color: var(--text-muted, #64748b);
+    font-family: 'Fira Code', 'Consolas', monospace;
+    font-size: 0.85rem;
+    border-top: 1px solid var(--border-editor, #1f293d);
+    margin-top: 40px;
 }
-
-.user {
-    padding: 0 8px;
-    font-weight: 600;
-}
-
-.logout {
-    background: transparent;
-    border: 1px solid rgba(255, 255, 255, 0.6);
-    color: #fff;
-    border-radius: 8px;
-    padding: 5px 12px;
-    font: inherit;
-    cursor: pointer;
-}
-
-    .logout:hover {
-        background: rgba(255, 255, 255, 0.15);
-    }
-
-.logo {
-    cursor: pointer;
-    transition: color 0.3s ease, text-shadow 0.3s ease;
-}
-
-    .logo:hover {
-        color: var(--neon-green, #00ff41);
-        text-shadow: 0 0 12px rgba(0, 255, 65, 0.6);
-    }
