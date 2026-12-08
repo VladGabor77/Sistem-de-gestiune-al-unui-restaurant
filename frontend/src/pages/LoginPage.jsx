@@ -1,70 +1,89 @@
 import { useState } from "react";
-import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext.jsx";
-import styles from "./AuthForm.module.css";
 
 export default function LoginPage() {
-    const { user, login } = useAuth();
-    const navigate = useNavigate();
-    const location = useLocation();
     const [email, setEmail] = useState("");
     const [parola, setParola] = useState("");
     const [eroare, setEroare] = useState("");
-    const [trimite, setTrimite] = useState(false);
+    const [loading, setLoading] = useState(false);
 
-    const destinatie = location.state?.from?.pathname || "/";
-    if (user) return <Navigate to={destinatie} replace />;
+    const { login } = useAuth();
+    const navigate = useNavigate();
 
     async function handleSubmit(e) {
         e.preventDefault();
-        if (!email.trim() || !parola) {
-            setEroare("Completează email-ul și parola.");
+        setEroare("");
+
+        if (!email.trim() || !parola.trim()) {
+            setEroare("Completează toate câmpurile.");
             return;
         }
-        setTrimite(true);
+
         try {
-            await login(email, parola);
-            navigate(destinatie, { replace: true });
+            setLoading(true);
+            await login(email.trim(), parola);
+            navigate("/");
         } catch (err) {
-            setEroare(err.message);
+            setEroare(err.message || "Email sau parolă greșită.");
         } finally {
-            setTrimite(false);
+            setLoading(false);
         }
     }
 
     return (
-        <section className={`panel ${styles.wrap}`}>
-            <h2>Autentificare</h2>
-            <form className={styles.form} onSubmit={handleSubmit} noValidate>
-                <label>
-                    Email
-                    <input
-                        type="email"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        autoComplete="email"
-                        data-testid="login-email"
-                    />
-                </label>
-                <label>
-                    Parolă
-                    <input
-                        type="password"
-                        value={parola}
-                        onChange={(e) => setParola(e.target.value)}
-                        autoComplete="current-password"
-                        data-testid="login-password"
-                    />
-                </label>
-                {eroare && <p className="error" data-testid="login-error">{eroare}</p>}
-                <button type="submit" className="btn" disabled={trimite} data-testid="login-submit">
-                    {trimite ? "Se verifică..." : "Intră în cont"}
-                </button>
-            </form>
-            <p className={styles.alt}>
-                Nu ai cont? <Link to="/register">Creează unul</Link>
-            </p>
-            <p className={styles.demo}>Cont demo: ana@byteandbite.local / parola123</p>
-        </section>
+        <div style={{ maxWidth: "400px", margin: "40px auto" }}>
+            <div className="panel">
+                <h2>Autentificare</h2>
+
+                {eroare && (
+                    <div
+                        style={{
+                            color: "#ff4444",
+                            backgroundColor: "rgba(255, 68, 68, 0.1)",
+                            border: "1px solid #ff4444",
+                            borderRadius: "8px",
+                            padding: "10px 14px",
+                            marginBottom: "16px",
+                            fontWeight: "bold",
+                            fontSize: "0.9rem",
+                            boxShadow: "0 0 10px rgba(255, 68, 68, 0.3)"
+                        }}
+                    >
+                        ⚠️ {eroare}
+                    </div>
+                )}
+
+                <form onSubmit={handleSubmit}>
+                    <label>
+                        Email:
+                        <input
+                            type="email"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                            placeholder="ex. ana@byteandbite.local"
+                        />
+                    </label>
+
+                    <label>
+                        Parolă:
+                        <input
+                            type="password"
+                            value={parola}
+                            onChange={(e) => setParola(e.target.value)}
+                            placeholder="••••••••"
+                        />
+                    </label>
+
+                    <button type="submit" className="btn" disabled={loading} style={{ width: "100%", marginTop: "12px" }}>
+                        {loading ? "Se verifică..." : "Intră în cont"}
+                    </button>
+                </form>
+
+                <p style={{ marginTop: "20px", fontSize: "0.9rem", color: "var(--text-muted)", textAlign: "center" }}>
+                    Nu ai cont? <Link to="/register">Înregistrează-te</Link>
+                </p>
+            </div>
+        </div>
     );
 }

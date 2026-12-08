@@ -2,82 +2,99 @@ import { Router } from "express";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { pool } from "../db.js";
-import { requireAuth } from "../middleware/auth.js";
 
 const router = Router();
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const PAROLA_MIN = 8;
-const BCRYPT_COST = 10;
 
-function creeazaToken(user) {
-    return jwt.sign(
-        { sub: user.id, email: user.email },
-        process.env.JWT_SECRET,
-        { expiresIn: process.env.JWT_EXPIRES_IN || "2h" }
-    );
-}
+const JWT_SECRET = process.env.JWT_SECRET || "aceasta-este-parola-mea-secreta-care-nu-va-fi-sparta-niciodata-ok";
 
-function userPublic(user) {
-    return { id: user.id, nume: user.nume, email: user.email };
-}
-
-// POST /auth/register
-router.post("/register", async (req, res) => {
-    const nume = String(req.body?.nume ?? "").trim();
-    const email = String(req.body?.email ?? "").trim().toLowerCase();
-    const parola = String(req.body?.parola ?? "");
-
-    if (!nume) return res.status(400).json({ error: "Numele este obligatoriu" });
-    if (!EMAIL_RE.test(email)) return res.status(400).json({ error: "Email invalid" });
-    if (parola.length < PAROLA_MIN) {
-        return res.status(400).json({ error: `Parola trebuie să aibă minimum ${PAROLA_MIN} caractere` });
-    }
-
+// Înregistrare
+router.post("/register", async (req, res, next) => {
     try {
-        const parolaHash = await bcrypt.hash(parola, BCRYPT_COST);
+        const { nume, email, parola } = req.body || {};
+
+        if (!nume || !nume.trim()) {
+            return res.status(400).json({ error: "Numele este obligatoriu." });
+        }
+        if (!email || !email.trim()) {
+            return res.status(400).json({ error: "Emailul este obligatoriu." });
+        }
+        if (!parola || parola.length < 8) {
+            return res.status(400).json({ error: "Parola trebuie să aibă cel puțin 8 caractere." });
+        }
+
+        const emailCurat = email.trim().toLowerCase();
+
+        const [existing] = await pool.query("SELECT id FROM users WHERE email = ?", [emailCurat]);
+        if (existing.length > 0) {
+            return res.status(400).json({ error: "Acest email este deja înregistrat." });
+        }
+
+        const parolaHash = await bcrypt.hash(parola, 10);
+
         const [result] = await pool.query(
             "INSERT INTO users (nume, email, parola_hash) VALUES (?, ?, ?)",
-            [nume, email, parolaHash]
+            [nume.trim(), emailCurat, parolaHash]
         );
-        const user = { id: result.insertId, nume, email };
-        res.status(201).json({ token: creeazaToken(user), user: userPublic(user) });
+
+        const user = { id: result.insertId, nume: nume.trim(), email: emailCurat };
+        const token = jwt.sign({ id: user.id, email: user.email }, JWT_SECRET, { expiresIn: "7d" });
+
+        res.status(201).json({ user, token });
     } catch (err) {
-        if (err.code === "ER_DUP_ENTRY") {
-            return res.status(409).json({ error: "Există deja un cont cu acest email" });
+        console.error("Eroare la register:", err);
+        next(err);
+    }
+}); 
+
+// Login
+router.post("/login", async (req, res, next) => {
+    try {
+        const { email, parola } = req.body || {};
+
+        if (!email || !parola) {
+            return res.status(400).json({ error: "Emailul și parola sunt obligatorii." });
         }
-        throw err;
+
+        const emailCurat = email.trim().toLowerCase();
+
+        const [rows] = await pool.query("SELECT * FROM users WHERE email = ?", [emailCurat]);
+        if (rows.length === 0) {
+            return res.status(400).json({ error: "Email sau parolă greșită." });
+        }
+
+        const userRow = rows[0];
+        const parolaCorecta = await bcrypt.compare(parola, userRow.parola_hash);
+
+        if (!parolaCorecta) {
+            return res.status(400).json({ error: "Email sau parolă greșită." });
+        }
+
+        const user = { id: userRow.id, nume: userRow.nume, email: userRow.email };
+        const token = jwt.sign({ id: user.id, email: user.email }, JWT_SECRET, { expiresIn: "7d" });
+
+        res.json({ user, token });
+    } catch (err) {
+        console.error("Eroare la login:", err);
+        next(err);
     }
 });
 
-// POST /auth/login
-router.post("/login", async (req, res) => {
-    const email = String(req.body?.email ?? "").trim().toLowerCase();
-    const parola = String(req.body?.parola ?? "");
+// User Curent
+router.get("/me", async (req, res) => {
+    try {
+        const authHeader = req.headers.authorization;
+        if (!authHeader) return res.status(401).json({ error: "Neautorizat" });
 
-    const [rows] = await pool.query(
-        "SELECT id, nume, email, parola_hash FROM users WHERE email = ?",
-        [email]
-    );
-    const user = rows[0];
+        const token = authHeader.split(" ")[1];
+        const decoded = jwt.verify(token, JWT_SECRET);
 
-    const ok = user ? await bcrypt.compare(parola, user.parola_hash) : false;
-    if (!ok) {
-        return res.status(401).json({ error: "Email sau parolă greșită" });
+        const [rows] = await pool.query("SELECT id, nume, email FROM users WHERE id = ?", [decoded.id]);
+        if (rows.length === 0) return res.status(401).json({ error: "Utilizatorul nu există" });
+
+        res.json({ user: rows[0] });
+    } catch (err) {
+        res.status(401).json({ error: "Token invalid" });
     }
-
-    res.json({ token: creeazaToken(user), user: userPublic(user) });
-});
-
-// GET /auth/me
-router.get("/me", requireAuth, async (req, res) => {
-    const [rows] = await pool.query(
-        "SELECT id, nume, email FROM users WHERE id = ?",
-        [req.user.id]
-    );
-    if (rows.length === 0) {
-        return res.status(401).json({ error: "Utilizatorul nu mai există" });
-    }
-    res.json(rows[0]);
 });
 
 export default router;

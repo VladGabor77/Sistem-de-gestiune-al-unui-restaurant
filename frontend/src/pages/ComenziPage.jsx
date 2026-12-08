@@ -1,96 +1,88 @@
 import { useEffect, useState } from "react";
-import ComandaList from "../components/ComandaList.jsx";
+import { fetchCategorii, fetchComenzi, createComanda, updateComanda } from "../api.js";
 import ComandaForm from "../components/ComandaForm.jsx";
-import {
-    createComanda,
-    deleteComanda,
-    fetchCategorii,
-    fetchComenzi,
-    updateComanda,
-} from "../api.js";
-import styles from "./ComenziPage.module.css";
+import ComandaCard from "../components/ComandaCard.jsx";
 
 export default function ComenziPage() {
     const [comenzi, setComenzi] = useState([]);
     const [categorii, setCategorii] = useState([]);
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
+    const [eroare, setEroare] = useState("");
 
     useEffect(() => {
-        let ignore = false;
-        async function load() {
-            try {
-                const [dateComenzi, dateCategorii] = await Promise.all([
-                    fetchComenzi(),
-                    fetchCategorii(),
-                ]);
-                if (!ignore) {
-                    setComenzi(dateComenzi);
-                    setCategorii(dateCategorii);
-                }
-            } catch (err) {
-                if (!ignore) setError(err.message);
-            } finally {
-                if (!ignore) setLoading(false);
-            }
-        }
-        load();
-        return () => {
-            ignore = true;
-        };
+        Promise.all([fetchComenzi(), fetchCategorii()])
+            .then(([comenziData, categoriiData]) => {
+                setComenzi(comenziData);
+                setCategorii(categoriiData);
+            })
+            .catch((err) => setEroare(err.message))
+            .finally(() => setLoading(false));
     }, []);
 
-    async function handleAdd(comanda) {
-        const creat = await createComanda(comanda);
-        setComenzi((prev) => [creat, ...prev]);
+    async function handleAddComanda(nouaComanda) {
+        const comandaCreata = await createComanda(nouaComanda);
+        setComenzi((prev) => [comandaCreata, ...prev]);
     }
 
-    async function handleToggle(id) {
-        const comanda = comenzi.find((c) => c.id === id);
+    async function handleTogglePreparare(id, stareaNoua) {
         try {
-            const actualizat = await updateComanda(id, { inPreparare: !comanda.inPreparare });
-            setComenzi((prev) => prev.map((c) => (c.id === id ? actualizat : c)));
+            const comandaModificata = await updateComanda(id, { inPreparare: stareaNoua });
+            setComenzi((prev) =>
+                prev.map((c) => (c.id === id ? comandaModificata : c))
+            );
         } catch (err) {
-            setError(err.message);
+            alert(err.message);
         }
     }
 
-    async function handleDelete(id) {
-        try {
-            await deleteComanda(id);
-            setComenzi((prev) => prev.filter((c) => c.id !== id));
-        } catch (err) {
-            setError(err.message);
-        }
-    }
+    const totalComenzi = comenzi.length;
+    const finalizate = comenzi.filter((c) => !c.inPreparare).length;
+    const inPreparare = comenzi.filter((c) => c.inPreparare).length;
+    const procent = totalComenzi > 0 ? Math.round((finalizate / totalComenzi) * 100) : 0;
 
-    const active = comenzi.filter((c) => c.inPreparare).length;
+    if (loading) return <p className="panel">Se încarcă comenzile...</p>;
 
     return (
-        <div className={styles.grid}>
-            <section className="panel">
-                <h2>Adaugă comandă</h2>
-                <ComandaForm categorii={categorii} onSubmit={handleAdd} />
-            </section>
-            <section className="panel">
-                <h2>Comenzile mele</h2>
-                <p className={styles.summary}>
-                    {comenzi.length} comenzi, dintre care {active} în preparare
-                </p>
-                {loading && (
-                    <p className="info" data-testid="loading">
-                        Se încarcă...
-                    </p>
-                )}
-                {error && (
-                    <p className="error" data-testid="error">
-                        {error}
-                    </p>
-                )}
-                {!loading && (
-                    <ComandaList comenzi={comenzi} onToggle={handleToggle} onDelete={handleDelete} />
-                )}
-            </section>
+        <div style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
+            {/* Bara de Progres */}
+            <div className="panel">
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                    <div>
+                        <h2 style={{ margin: 0 }}>Progres Bucătărie</h2>
+                        <span style={{ color: "var(--text-muted)", fontSize: "0.9rem" }}>
+                            {finalizate} din {totalComenzi} comenzi sunt gata
+                        </span>
+                    </div>
+                    <span style={{ fontSize: "1.8rem", fontWeight: "bold", color: "var(--neon-green)" }}>
+                        {procent}%
+                    </span>
+                </div>
+
+                <div className="progress-bar-bg">
+                    <div className="progress-bar-fill" style={{ width: `${procent}%` }}></div>
+                </div>
+            </div>
+
+            {/* Formular + Lista */}
+            <div style={{ display: "grid", gridTemplateColumns: "320px 1fr", gap: "24px" }}>
+                <div className="panel" style={{ alignSelf: "start" }}>
+                    <h3>Adaugă Comandă Nouă</h3>
+                    <ComandaForm categorii={categorii} onSubmit={handleAddComanda} />
+                </div>
+
+                <div>
+                    {eroare && <p className="error">{eroare}</p>}
+                    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: "16px" }}>
+                        {comenzi.map((comanda) => (
+                            <ComandaCard
+                                key={comanda.id}
+                                comanda={comanda}
+                                onTogglePreparare={handleTogglePreparare}
+                            />
+                        ))}
+                    </div>
+                </div>
+            </div>
         </div>
     );
 }

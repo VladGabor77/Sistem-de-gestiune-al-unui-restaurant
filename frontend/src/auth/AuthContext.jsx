@@ -1,49 +1,55 @@
-import { createContext, useCallback, useContext, useEffect, useState } from "react";
-import * as api from "../api.js";
+import { createContext, useContext, useEffect, useState } from "react";
+import { login as loginApi, register as registerApi, fetchMe, setToken, getToken, setUnauthorizedHandler } from "../api.js";
 
-const AuthContext = createContext(null);
+const AuthContext = createContext();
 
 export function AuthProvider({ children }) {
     const [user, setUser] = useState(null);
-    const [verificare, setVerificare] = useState(Boolean(api.getToken()));
-
-    const logout = useCallback(() => {
-        api.setToken(null);
-        setUser(null);
-    }, []);
+    const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        api.setUnauthorizedHandler(logout);
-        if (!api.getToken()) return;
-        api
-            .fetchMe()
-            .then(setUser)
-            .catch(logout)
-            .finally(() => setVerificare(false));
-    }, [logout]);
+        setUnauthorizedHandler(() => {
+            setToken(null);
+            setUser(null);
+        });
+
+        const token = getToken();
+        if (token) {
+            fetchMe()
+                .then((data) => setUser(data.user))
+                .catch(() => setToken(null))
+                .finally(() => setLoading(false));
+        } else {
+            setLoading(false);
+        }
+    }, []);
 
     async function login(email, parola) {
-        const { token, user } = await api.login(email, parola);
-        api.setToken(token);
-        setUser(user);
+        const data = await loginApi(email, parola);
+        setToken(data.token);
+        setUser(data.user);
+        return data;
     }
 
     async function register(nume, email, parola) {
-        const { token, user } = await api.register(nume, email, parola);
-        api.setToken(token);
-        setUser(user);
+        const data = await registerApi(nume, email, parola);
+        setToken(data.token);
+        setUser(data.user);
+        return data;
+    }
+
+    function logout() {
+        setToken(null);
+        setUser(null);
     }
 
     return (
-        <AuthContext.Provider value={{ user, verificare, login, register, logout }}>
-            {children}
+        <AuthContext.Provider value={{ user, loading, login, register, logout }}>
+            {!loading && children}
         </AuthContext.Provider>
     );
 }
 
-// eslint-disable-next-line react-refresh/only-export-components
 export function useAuth() {
-    const ctx = useContext(AuthContext);
-    if (!ctx) throw new Error("useAuth trebuie folosit în interiorul <AuthProvider>");
-    return ctx;
+    return useContext(AuthContext);
 }

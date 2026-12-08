@@ -7,9 +7,17 @@ import { requireAuth } from "./middleware/auth.js";
 
 const app = express();
 
-app.use(cors({ origin: process.env.CORS_ORIGIN || "http://localhost:5173" }));
-app.use(express.json());
+// 1. CORS
+app.use(cors({
+    origin: true,
+    credentials: true
+}));
 
+// 2. PARSARE JSON (Trebuie sa fie OBLIGATORIU inainte de rute!)
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+// 3. Rute
 app.get("/health", (req, res) => {
     res.json({ status: "ok" });
 });
@@ -18,6 +26,7 @@ app.use("/auth", authRouter);
 app.use("/comenzi", requireAuth, comenziRouter);
 app.use("/categorii", categoriiRouter);
 
+// 4. Erori
 app.use((req, res) => {
     res.status(404).json({ error: "Ruta nu există" });
 });
@@ -27,7 +36,7 @@ app.use((err, req, res, next) => {
         return res.status(400).json({ error: "Categoria nu există" });
     }
 
-    console.error(err);
+    console.error("Eroare backend:", err);
     const status = err.status || 500;
     res.status(status).json({ error: status === 500 ? "Eroare internă" : err.message });
 });

@@ -37,7 +37,6 @@ async function request(path, options = {}) {
     return res.status === 204 ? null : res.json();
 }
 
-// Auth API
 export function login(email, parola) {
     return request("/auth/login", {
         method: "POST",
@@ -56,7 +55,6 @@ export function fetchMe() {
     return request("/auth/me");
 }
 
-// Comenzi & Categorii API
 export function fetchComenzi() {
     return request("/comenzi");
 }

@@ -37,22 +37,24 @@ CREATE TABLE comenzi (
         FOREIGN KEY (categorie_id) REFERENCES categorii (id) ON DELETE SET NULL,
     INDEX idx_comenzi_user (user_id)
 );
+INSERT INTO categorii (id, nume) VALUES
+(1, 'Aperitive & Gustări'),
+(2, 'Ciorbe & Supe'),
+(3, 'Feluri Principale & Grătar'),
+(4, 'Pizza & Paste'),
+(5, 'Deserturi'),
+(6, 'Băuturi Calde'),
+(7, 'Răcoritoare & Cocktailuri');
 
--- Date inițiale pentru testare
-INSERT INTO categorii (id, nume) VALUES 
-(1, 'Mâncare Caldă'), 
-(2, 'Dulciuri'), 
-(3, 'Răcoritoare');
-
--- Utilizatori demo, parola pentru amândoi: parola123 (hash bcrypt)
+-- Utilizatori demo (parola: parola123)
 INSERT INTO users (id, nume, email, parola_hash) VALUES
 (1, 'Ana Demo', 'ana@byteandbite.local', '$2b$10$HFA5AEE1YiIQ3gqqta6b9.yxY9arLAxWj9EVfMuje3PeDMuipcoEC'),
 (2, 'Bogdan Demo', 'bogdan@byteandbite.local', '$2b$10$HFA5AEE1YiIQ3gqqta6b9.yxY9arLAxWj9EVfMuje3PeDMuipcoEC');
 
--- Elemente diferite pentru fiecare utilizator
+-- Comenzi demo relevante
 INSERT INTO comenzi (user_id, categorie_id, titlu, inPreparare, eticheta) VALUES
-(1, 1, 'Pizza Margherita', TRUE, 'fel-principal'),
-(1, 2, 'Tiramisu', FALSE, 'desert'),
-(1, 3, 'Limonadă cu mentă', TRUE, 'bautura'),
-(2, 1, 'Burger Gourmet', TRUE, 'fel-principal'),
-(2, NULL, 'Espresso Dublu', FALSE, 'bautura');al');
+(1, 4, 'Pizza Margherita extra mozzarella', TRUE, 'fel-principal'),
+(1, 5, 'Tiramisu cu vanilie', FALSE, 'desert'),
+(1, 6, 'Ciocolată caldă cu frișcă', TRUE, 'bautura'),
+(1, 7, 'Limonadă cu mentă și miere', FALSE, 'bautura'),
+(2, 3, 'Burger Gourmet cu cartofi', TRUE, 'fel-principal');

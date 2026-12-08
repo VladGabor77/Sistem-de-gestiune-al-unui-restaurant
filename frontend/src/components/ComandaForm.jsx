@@ -1,125 +1,109 @@
-import { useState } from "react";
-import { CATEGORII } from "../constants.js";
-import styles from "./ComandaForm.module.css";
+import { useState, useEffect } from "react";
 
-const TITLU_MAX = 100;
-const GOL = { titlu: "", eticheta: "fel-principal", categorie_id: null, inPreparare: true };
+// Mapare între tipul preparatului și cuvintele cheie din categorii
+const MAPARE_CATEGORII = {
+    "fel-principal": ["Aperitive", "Ciorbe", "Feluri", "Pizza", "Grătar", "Paste", "Gătit"],
+    "desert": ["Desert", "Deserturi", "Prajituri"],
+    "bautura": ["Băuturi", "Răcoritoare", "Cocktailuri", "Sucuri", "Cafea"]
+};
 
-export default function ComandaForm({
-    categorii = [],
-    initial = GOL,
-    onSubmit,
-    submitLabel = "Adaugă",
-    resetDupaSalvare = true,
-    arataStatus = false,
-}) {
-    const [titlu, setTitlu] = useState(initial.titlu);
-    const [eticheta, setEticheta] = useState(initial.eticheta);
-    const [categorieId, setCategorieId] = useState(initial.categorie_id);
-    const [inPreparare, setInPreparare] = useState(initial.inPreparare);
+export default function ComandaForm({ comandaInitiala, categorii, onSubmit, onCancel }) {
+    const [titlu, setTitlu] = useState(comandaInitiala?.titlu || "");
+    const [eticheta, setEticheta] = useState(comandaInitiala?.eticheta || "fel-principal");
+    const [categorieId, setCategorieId] = useState(comandaInitiala?.categorie_id || "");
     const [eroare, setEroare] = useState("");
-    const [trimite, setTrimite] = useState(false);
 
-    function valideaza() {
-        const t = titlu.trim();
-        if (t === "") return "Titlul este obligatoriu.";
-        if (t.length > TITLU_MAX) return `Titlul are maximum ${TITLU_MAX} de caractere.`;
-        return "";
-    }
+    // Filtrare categorii în funcție de eticheta selectată
+    const categoriiFiltrate = categorii.filter((cat) => {
+        const cuvinteCheie = MAPARE_CATEGORII[eticheta] || [];
+        return cuvinteCheie.some((ck) => cat.nume.toLowerCase().includes(ck.toLowerCase()));
+    });
+
+    // Resetăm categoria dacă cea selectată nu se află în lista filtrată
+    useEffect(() => {
+        if (categorieId) {
+            const esteValida = categoriiFiltrate.some((c) => c.id === Number(categorieId));
+            if (!esteValida) {
+                setCategorieId("");
+            }
+        }
+    }, [eticheta, categorii]);
 
     async function handleSubmit(e) {
         e.preventDefault();
-        const mesaj = valideaza();
-        if (mesaj) {
-            setEroare(mesaj);
+
+        if (!titlu.trim()) {
+            setEroare("Titlul este obligatoriu.");
             return;
         }
+
+        if (!categorieId) {
+            setEroare("Te rugăm să selectezi o categorie validă.");
+            return;
+        }
+
         setEroare("");
-        setTrimite(true);
-        try {
-            await onSubmit({
-                titlu: titlu.trim(),
-                eticheta,
-                categorie_id: categorieId,
-                inPreparare,
-            });
-            if (resetDupaSalvare) {
-                setTitlu(GOL.titlu);
-                setEticheta(GOL.eticheta);
-                setCategorieId(GOL.categorie_id);
-                setInPreparare(GOL.inPreparare);
-            }
-        } catch (err) {
-            setEroare(err.message);
-        } finally {
-            setTrimite(false);
+        await onSubmit({
+            titlu: titlu.trim(),
+            eticheta,
+            categorie_id: Number(categorieId),
+            inPreparare: comandaInitiala ? comandaInitiala.inPreparare : true,
+        });
+
+        if (!comandaInitiala) {
+            setTitlu("");
+            setCategorieId("");
         }
     }
 
     return (
-        <form className={styles.form} onSubmit={handleSubmit} noValidate data-testid="form">
+        <form onSubmit={handleSubmit}>
+            {eroare && <p style={{ color: "#ef4444", fontSize: "0.85rem", marginBottom: "10px" }}>{eroare}</p>}
+
             <label>
-                Titlu
+                Titlu preparat:
                 <input
                     type="text"
                     value={titlu}
                     onChange={(e) => setTitlu(e.target.value)}
-                    placeholder="Ex: Pizza Margherita"
-                    maxLength={TITLU_MAX}
-                    aria-invalid={Boolean(eroare)}
-                    data-testid="form-title"
+                    placeholder="ex. Ciocolată caldă"
                 />
             </label>
+
             <label>
-                Tip preparat
+                Tip preparat:
                 <select
                     value={eticheta}
                     onChange={(e) => setEticheta(e.target.value)}
-                    data-testid="form-prioritate"
                 >
-                    {CATEGORII.map((p) => (
-                        <option key={p.value} value={p.value}>
-                            {p.label}
-                        </option>
-                    ))}
+                    <option value="fel-principal">Fel Principal</option>
+                    <option value="desert">Desert</option>
+                    <option value="bautura">Băutură</option>
                 </select>
             </label>
+
             <label>
-                Categorie
-                <select
-                    value={categorieId ?? ""}
-                    onChange={(e) =>
-                        setCategorieId(e.target.value === "" ? null : Number(e.target.value))
-                    }
-                    data-testid="form-categorie_id"
-                >
-                    <option value="">Fără categorie</option>
-                    {categorii.map((c) => (
-                        <option key={c.id} value={c.id}>
-                            {c.nume}
+                Categorie restaurant:
+                <select value={categorieId} onChange={(e) => setCategorieId(e.target.value)}>
+                    <option value="">-- Selectează o categorie --</option>
+                    {categoriiFiltrate.map((cat) => (
+                        <option key={cat.id} value={cat.id}>
+                            {cat.nume}
                         </option>
                     ))}
                 </select>
             </label>
-            {arataStatus && (
-                <label className={styles.checkbox}>
-                    <input
-                        type="checkbox"
-                        checked={inPreparare}
-                        onChange={(e) => setInPreparare(e.target.checked)}
-                        data-testid="form-gata"
-                    />
-                    În preparare
-                </label>
-            )}
-            {eroare && (
-                <p className="error" data-testid="form-error">
-                    {eroare}
-                </p>
-            )}
-            <button type="submit" className="btn" disabled={trimite} data-testid="form-submit">
-                {trimite ? "Se salvează..." : submitLabel}
-            </button>
+
+            <div style={{ display: "flex", gap: "10px", marginTop: "16px" }}>
+                <button type="submit" className="btn">
+                    {comandaInitiala ? "Salvează modificările" : "Adaugă comandă"}
+                </button>
+                {onCancel && (
+                    <button type="button" className="btn-secondary" onClick={onCancel}>
+                        Renunță
+                    </button>
+                )}
+            </div>
         </form>
     );
 }

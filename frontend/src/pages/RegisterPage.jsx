@@ -1,78 +1,114 @@
 import { useState } from "react";
-import { Link, Navigate, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext.jsx";
-import styles from "./AuthForm.module.css";
-
-const PAROLA_MIN = 8;
 
 export default function RegisterPage() {
-    const { user, register } = useAuth();
-    const navigate = useNavigate();
     const [nume, setNume] = useState("");
     const [email, setEmail] = useState("");
     const [parola, setParola] = useState("");
-    const [confirmare, setConfirmare] = useState("");
     const [eroare, setEroare] = useState("");
-    const [trimite, setTrimite] = useState(false);
+    const [loading, setLoading] = useState(false);
 
-    if (user) return <Navigate to="/" replace />;
-
-    function valideaza() {
-        if (!nume.trim()) return "Numele este obligatoriu.";
-        if (!email.includes("@")) return "Email invalid.";
-        if (parola.length < PAROLA_MIN) {
-            return `Parola trebuie să aibă minimum ${PAROLA_MIN} caractere.`;
-        }
-        if (parola !== confirmare) return "Parolele nu coincid.";
-        return "";
-    }
+    const { register } = useAuth();
+    const navigate = useNavigate();
 
     async function handleSubmit(e) {
         e.preventDefault();
-        const mesaj = valideaza();
-        if (mesaj) {
-            setEroare(mesaj);
+        setEroare("");
+
+        if (!nume.trim() || !email.trim()) {
+            setEroare("Toate câmpurile sunt obligatorii.");
             return;
         }
-        setTrimite(true);
+
+        if (parola.length < 8) {
+            setEroare("Parola trebuie să conțină cel puțin 8 caractere.");
+            return;
+        }
+
         try {
-            await register(nume.trim(), email, parola);
-            navigate("/", { replace: true });
+            setLoading(true);
+            await register(nume.trim(), email.trim(), parola);
+            navigate("/");
         } catch (err) {
-            setEroare(err.message);
+            setEroare(err.message || "Eroare la crearea contului.");
         } finally {
-            setTrimite(false);
+            setLoading(false);
         }
     }
 
     return (
-        <section className={`panel ${styles.wrap}`}>
-            <h2>Cont nou</h2>
-            <form className={styles.form} onSubmit={handleSubmit} noValidate>
-                <label>
-                    Nume
-                    <input type="text" value={nume} onChange={(e) => setNume(e.target.value)} autoComplete="name" />
-                </label>
-                <label>
-                    Email
-                    <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
-                </label>
-                <label>
-                    Parolă
-                    <input type="password" value={parola} onChange={(e) => setParola(e.target.value)} autoComplete="new-password" />
-                </label>
-                <label>
-                    Confirmă parola
-                    <input type="password" value={confirmare} onChange={(e) => setConfirmare(e.target.value)} autoComplete="new-password" />
-                </label>
-                {eroare && <p className="error">{eroare}</p>}
-                <button type="submit" className="btn" disabled={trimite}>
-                    {trimite ? "Se creează..." : "Creează cont"}
-                </button>
-            </form>
-            <p className={styles.alt}>
-                Ai deja cont? <Link to="/login">Autentifică-te</Link>
-            </p>
-        </section>
+        <div style={{ maxWidth: "400px", margin: "40px auto" }}>
+            <div className="panel">
+                <h2>Cont nou</h2>
+
+                {eroare && (
+                    <div
+                        style={{
+                            color: "#ff4444",
+                            backgroundColor: "rgba(255, 68, 68, 0.1)",
+                            border: "1px solid #ff4444",
+                            borderRadius: "8px",
+                            padding: "10px 14px",
+                            marginBottom: "16px",
+                            fontWeight: "bold",
+                            fontSize: "0.9rem",
+                            boxShadow: "0 0 10px rgba(255, 68, 68, 0.3)"
+                        }}
+                    >
+                        ⚠️ {eroare}
+                    </div>
+                )}
+
+                <form onSubmit={handleSubmit}>
+                    <label>
+                        Nume complet:
+                        <input
+                            type="text"
+                            value={nume}
+                            onChange={(e) => setNume(e.target.value)}
+                            placeholder="ex. Vlad Gabor"
+                            required
+                        />
+                    </label>
+
+                    <label>
+                        Email:
+                        <input
+                            type="email"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                            placeholder="ex. alex@byteandbite.local"
+                            required
+                        />
+                    </label>
+
+                    <label>
+                        Parolă (min. 8 caractere):
+                        <input
+                            type="password"
+                            value={parola}
+                            onChange={(e) => setParola(e.target.value)}
+                            placeholder="••••••••"
+                            minLength={8}
+                            required
+                        />
+                    </label>
+
+                    <button
+                        type="submit"
+                        className="btn"
+                        disabled={loading}
+                        style={{ width: "100%", marginTop: "12px" }}
+                    >
+                        {loading ? "Se creează contul..." : "Creează cont"}
+                    </button>
+                </form>
+
+                <p style={{ marginTop: "20px", fontSize: "0.9rem", color: "var(--text-muted)", textAlign: "center" }}>
+                    Ai deja cont? <Link to="/login">Autentifică-te</Link>
+                </p>
+            </div>
+        </div>
     );
 }

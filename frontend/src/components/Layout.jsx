@@ -1,4 +1,4 @@
-import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext.jsx";
 import styles from "./Layout.module.css";
 
@@ -19,7 +19,9 @@ export default function Layout() {
         <>
             <header className={styles.header}>
                 <div className={styles.inner}>
-                    <span className={styles.logo}>Byte & Bite</span>
+                    <Link to="/" style={{ textDecoration: "none", color: "inherit" }}>
+                        <span className={styles.logo}>Byte & Bite</span>
+                    </Link>
                     <nav className={styles.nav} data-testid="nav">
                         {user && (
                             <NavLink to="/" end className={navClass}>Comenzi</NavLink>

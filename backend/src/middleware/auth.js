@@ -1,18 +1,20 @@
 import jwt from "jsonwebtoken";
 
-export function requireAuth(req, res, next) {
-    const header = req.headers.authorization || "";
-    const [tip, token] = header.split(" ");
+const JWT_SECRET = process.env.JWT_SECRET || "aceasta-este-parola-mea-secreta-care-nu-va-fi-sparta-niciodata-ok";
 
-    if (tip !== "Bearer" || !token) {
-        return res.status(401).json({ error: "Autentificare necesară" });
+export function requireAuth(req, res, next) {
+    const authHeader = req.headers.authorization;
+    if (!authHeader || !authHeader.startsWith("Bearer ")) {
+        return res.status(401).json({ error: "Neautorizat: Lipsește token-ul de acces" });
     }
 
+    const token = authHeader.split(" ")[1];
+
     try {
-        const payload = jwt.verify(token, process.env.JWT_SECRET);
-        req.user = { id: payload.sub, email: payload.email };
+        const decoded = jwt.verify(token, JWT_SECRET);
+        req.user = decoded;
         next();
-    } catch {
+    } catch (err) {
         return res.status(401).json({ error: "Token invalid sau expirat" });
     }
 }
